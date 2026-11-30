@@ -207,7 +207,7 @@ class CheckoutRequest(BaseModel):
 
 
 class OrderStatusUpdate(BaseModel):
-    status: Literal["diproses", "dikirim", "selesai", "dibatalkan"]
+    status: Literal["diproses", "dikirim", "dibatalkan"]
 
 
 class OrderItemOut(BaseModel):

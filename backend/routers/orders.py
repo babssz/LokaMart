@@ -31,7 +31,6 @@ _OPTIONS = (
 TRANSITIONS = {
     "dibayar": {"diproses", "dibatalkan"},
     "diproses": {"dikirim", "dibatalkan"},
-    "dikirim": {"selesai"},
 }
 
 
@@ -184,10 +183,9 @@ def list_my_orders(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=50),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_role("pembeli", "penjual")),
 ):
     return _paginate(db, [Order.user_id == user.user_id], page, limit)
-
 
 # /store dan /admin/all HARUS di atas /{order_id}
 @router.get("/store", response_model=OrderListOut)
@@ -273,7 +271,7 @@ def update_order_status(
 def complete_order(
     order_id: int,
     db: Session = Depends(get_db),
-    user: User = Depends(require_role("pembeli")),
+    user: User = Depends(require_role("pembeli", "penjual")),
 ):
     order = db.scalar(select(Order).options(*_OPTIONS).where(Order.order_id == order_id))
     if order is None or order.user_id != user.user_id:

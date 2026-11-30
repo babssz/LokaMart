@@ -174,7 +174,7 @@ def create_product(
 @router.put("/{product_id}", response_model=ProductOut)
 def update_product(
     product_id: int,
-    data: ProductCreate,
+    data: ProductUpdate,
     db: Session = Depends(get_db),
     user: User = Depends(require_role("penjual")),
 ):
