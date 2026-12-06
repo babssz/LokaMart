@@ -1,0 +1,46 @@
+# Blueprint Render untuk LokaMart: database + backend (FastAPI) + frontend (React/Vite).
+# Taruh file ini di ROOT repo (sejajar folder backend/ dan frontend/), lalu push ke GitHub.
+
+databases:
+  - name: lokamart-db
+    plan: free
+    databaseName: lokamart
+    user: lokamart
+
+services:
+  # ---------------- Backend ----------------
+  - type: web
+    name: lokamart-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Tiap start: buat tabel, isi data awal (admin, kategori, 130 produk, gambar), lalu jalankan server.
+    # Semua langkah seed aman diulang (tidak membuat data dobel).
+    startCommand: alembic upgrade head && python seed.py && python seed_demo.py --images && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lokamart-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false   # isi dengan alamat frontend, contoh: https://lokamart-web.onrender.com
+
+  # ---------------- Frontend ----------------
+  - type: web
+    name: lokamart-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite   # supaya refresh halaman React Router tidak 404
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false   # isi dengan alamat backend, contoh: https://lokamart-api.onrender.com

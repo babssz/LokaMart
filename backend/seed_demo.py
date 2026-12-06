@@ -353,6 +353,11 @@ def get_or_create_user(db, email, name, role, phone, address, password_hash):
     return user, True
 
 
+def image_exists(image_path) -> bool:
+    """True jika kolom image terisi DAN filenya benar-benar ada di disk."""
+    return bool(image_path) and (UPLOAD_DIR / Path(image_path).name).exists()
+
+
 def _load_font(size):
     from PIL import ImageFont
 
@@ -466,7 +471,7 @@ def seed_sellers_and_products(db, categories, password_hash, with_images):
                 db.flush()
                 new_products += 1
 
-            if with_images and not product.image:
+            if with_images and not image_exists(product.image):
                 product.image = make_placeholder_image(
                     name, store.store_name, seller["category"]
                 )

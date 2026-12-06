@@ -6,10 +6,15 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from config import settings
 from database import get_db
 from routers import auth, cart, categories, orders, products, profile, reports, stores, users
 
 app = FastAPI(title="LokaMart API")
+
+origins = ["http://localhost:5173"]
+if settings.frontend_url:
+    origins.append(settings.frontend_url.rstrip("/"))
 
 app.add_middleware(
     CORSMiddleware,
